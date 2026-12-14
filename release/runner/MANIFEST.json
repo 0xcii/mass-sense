@@ -1,10 +1,15 @@
 {
-  "version": "runner-1",
+  "version": "runner-2",
   "files": [
     {
+      "name": "config.js",
+      "bytes": 187,
+      "sha256": "f94a0e254c49d8bc0aff6175dce81686db6f68237af6429db907a12d49a525da"
+    },
+    {
       "name": "index.html",
-      "bytes": 30232,
-      "sha256": "477681caaa1d0d70619b2a756aaffc1a95b9258c5eb1fe6a31bda0f7eab69a75"
+      "bytes": 33599,
+      "sha256": "c66d02c80da894b9525b98edbb6f57d96ce517b66d3826fe759993c7a847f85b"
     },
     {
       "name": "infer.js",

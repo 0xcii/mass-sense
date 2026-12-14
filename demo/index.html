@@ -132,6 +132,13 @@
 </div></section>
 
 <section><div class="wrap">
+  <h2 id="casesTitle"></h2>
+  <p class="sub" id="casesSub"></p>
+  <div class="grid2" id="cases"></div>
+  <p class="note" id="casesNote" style="margin-top:16px"></p>
+</div></section>
+
+<section><div class="wrap">
   <h2 id="partTitle"></h2>
   <p class="sub" id="partSub"></p>
   <div class="card">
@@ -160,6 +167,8 @@
 
 <footer><div class="wrap"><p id="footerText"></p></div></footer>
 
+<script src="./config.js"></script>
+
 <script type="module">
   import * as inf from "./infer.js";
   window.Infer = inf;
@@ -183,7 +192,7 @@ const CFG = {
   rpc: "https://rpc.mainnet.chain.robinhood.com",
   contract: "0xFCD79e06B877F5A0F098ee5b9d33c9cF5923af0F",
   explorer: "https://robinhoodchain.blockscout.com/address/",
-  apiBase: "http://127.0.0.1:8099",   // change to your service URL after deploy
+  apiBase: (window.MASS_API_BASE || "").replace(/\/$/, ""),   // set in config.js
   sel: { isActive:"0x9f8a13d7", fee:"0x77d630ae", claimAndActivate:"0x99a5b63e" }
 };
 
@@ -223,6 +232,19 @@ const I18N = {
       ["Macro", "JUST IN: Russian fintech company backed by the Kremlin reportedly used Tether to facilitate $10 billion in money laundering."]
     ],
     apiNoLicense: "hosted API needs an active license",
+    apiUnconfigured: "hosted API not configured in this deployment",
+    casesTitle: "What it gets right",
+    casesSub: "Real headlines, run through the deployed model. These are verbatim outputs, not cherry-picked by hand-waving — the ones it gets wrong are in the repo.",
+    casesNote: "Also measured: it confidently misreads crypto rhetoric. \"Bitcoin ETF outflows accelerate\" comes back positive 0.97, and a bullish $10.8T Forbes headline comes back negative 0.94. The full failure log ships with the repo.",
+    casesLink: "failure log →",
+    cases: [
+      { t: "$AAPL surges after record quarterly earnings beat", l: "positive", p: "0.99" },
+      { t: "Tesla misses delivery estimates, shares slump", l: "negative", p: "0.99" },
+      { t: "JPMorgan cuts price target on Beyond Meat", l: "negative", p: "0.99" },
+      { t: "BlackRock bought nearly 5,000 BTC for its spot Bitcoin ETF", l: "positive", p: "0.97" },
+      { t: "JUST IN: Bitcoin just completed its first positive weekly close in 10 weeks", l: "positive", p: "0.95" },
+      { t: "贝莱德过去3天为其现货比特币ETF买入了近5,000枚BTC", l: "positive", p: "0.76" }
+    ],
     downloading: (i, n) => `Downloading weights from chain… ${i}/${n}`,
     verifying: "Verifying sha256 against the published manifest…",
     localRun: (ms) => `computed in this browser · ${ms} ms · no server involved`,
@@ -281,6 +303,19 @@ const I18N = {
       ["中文", "🇺🇸 贝莱德过去3天为其现货比特币ETF买入了近5,000枚BTC，价值2.376亿美元"]
     ],
     apiNoLicense: "托管 API 需要已激活的许可证",
+    apiUnconfigured: "本次部署没有配置托管 API",
+    casesTitle: "它判对的案例",
+    casesSub: "真实标题，跑的是链上那版模型。下面是原样输出，没有手调——判错的那些写在仓库里。",
+    casesNote: "同样测到的反例：它对加密圈修辞会自信地判错。「Bitcoin ETF outflows accelerate」给出 positive 0.97，一条明显看多的 Forbes 标题给出 negative 0.94。完整失败日志在仓库里。",
+    casesLink: "失败日志 →",
+    cases: [
+      { t: "$AAPL surges after record quarterly earnings beat", l: "positive", p: "0.99" },
+      { t: "Tesla misses delivery estimates, shares slump", l: "negative", p: "0.99" },
+      { t: "JPMorgan cuts price target on Beyond Meat", l: "negative", p: "0.99" },
+      { t: "BlackRock bought nearly 5,000 BTC for its spot Bitcoin ETF", l: "positive", p: "0.97" },
+      { t: "JUST IN: Bitcoin just completed its first positive weekly close in 10 weeks", l: "positive", p: "0.95" },
+      { t: "贝莱德过去3天为其现货比特币ETF买入了近5,000枚BTC", l: "positive", p: "0.76" }
+    ],
     downloading: (i, n) => `正在从链上下载权重… ${i}/${n}`,
     verifying: "正在校验 sha256…",
     localRun: (ms) => `在浏览器内计算 · ${ms} ms · 没有服务器参与`,
@@ -339,9 +374,23 @@ function render(){
   $("runBtn").textContent = MODE === "api" ? L.runBtnApi : L.runBtn;
   $("modeLocal").textContent = L.modeLocal;
   $("modeApi").textContent = L.modeApi;
-  $("modeHint").textContent = MODE === "api" ? L.modeHintApi : L.modeHintLocal;
+  $("modeHint").textContent = MODE === "api"
+    ? (CFG.apiBase ? L.modeHintApi : L.apiUnconfigured)
+    : L.modeHintLocal;
   $("modeLocal").className = "ghost seg" + (MODE === "local" ? " on" : "");
   $("modeApi").className = "ghost seg" + (MODE === "api" ? " on" : "");
+
+  $("casesTitle").textContent = L.casesTitle;
+  $("casesSub").textContent = L.casesSub;
+  $("casesNote").innerHTML = L.casesNote +
+    ` <a href="https://github.com/0xcii/mass-sense/blob/main/docs/CRYPTO-HEADLINES.md" target="_blank" rel="noopener">${L.casesLink}</a>`;
+  $("cases").innerHTML = L.cases.map(c => {
+    const cls = c.l === "negative" ? "bad" : c.l === "positive" ? "ok" : "";
+    return `<div class="card" style="padding:16px 18px">
+      <div style="color:var(--dim);font-size:13px;margin-bottom:8px">${c.t.replace(/</g, "&lt;")}</div>
+      <div class="${cls}" style="font-weight:600;font-size:14px">${L.labels[c.l]} · ${c.p}</div>
+    </div>`;
+  }).join("");
 
   $("samples").innerHTML = `<span style="color:var(--dim);font-size:12px">${L.sampleLabel}</span>` +
     L.samples.map((x, i) => `<button class="chip" data-i="${i}">${x[0]}</button>`).join("");
@@ -465,6 +514,7 @@ async function loadModel(langCode){
 }
 
 async function access(){
+  if (!CFG.apiBase) throw new Error(t("apiUnconfigured"));
   if (!account) throw new Error(t("apiNoLicense"));
   const msg = "Mass AI access\naddress:" + account;
   const sig = await window.ethereum.request({method:"personal_sign", params:[msg, account]});
@@ -478,6 +528,7 @@ async function access(){
 
 async function apiAnalyze(texts, useZh){
   const L = I18N[lang];
+  if (!CFG.apiBase) throw new Error(L.apiUnconfigured);
   if (!account) throw new Error(L.apiNoLicense);
   if (!apiToken) apiToken = await access();
   const r = await fetch(CFG.apiBase + "/v1/sentiment", {

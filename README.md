@@ -41,8 +41,8 @@ No neural network runs on a blockchain — EVM has no floats, and a single forwa
 | Chain | Robinhood Chain (4663) |
 | License contract | [`0xFCD79e06B877F5A0F098ee5b9d33c9cF5923af0F`](https://robinhoodchain.blockscout.com/address/0xFCD79e06B877F5A0F098ee5b9d33c9cF5923af0F?tab=contract) — source verified |
 | Model data | 50 txs, `out/deploy-rhc.json` layout in [`release/v2/MANIFEST.json`](release/v2/MANIFEST.json) |
-| Runner | 2 txs, [`release/runner/MANIFEST.json`](release/runner/MANIFEST.json) |
-| Total cost | **$3.62** |
+| Runner (`index.html`, `infer.js`, `config.js`) | 3 txs, [`release/runner/MANIFEST.json`](release/runner/MANIFEST.json) |
+| Total cost | **$3.68** |
 
 ## Try it
 
@@ -53,7 +53,22 @@ cd demo && python3 -m http.server 8100
 
 First click downloads ~2.9 MB from the RPC (2.7 s), verifies sha256 against the manifest, parses the ONNX, and runs locally. Later calls are ~30 ms.
 
-Hosted API mode is optional and license-gated (see [docs/ACCESS.md](docs/ACCESS.md)).
+Hosted API mode is optional and license-gated (see [docs/ACCESS.md](docs/ACCESS.md)); it stays
+disabled until you set `MASS_API_BASE` in `demo/config.js`.
+
+## Deploy to Vercel
+
+The demo is a static site — no build step, no backend needed for local inference.
+
+```bash
+cd demo && vercel --prod
+```
+
+Or import the repo at [vercel.com/new](https://vercel.com/new) with **Root Directory `demo`**,
+empty build/install commands, output directory `.`. Full notes in [demo/README.md](demo/README.md).
+
+`infer.js` is an ES module, so it must be served over http(s) — opening `index.html` from the
+filesystem will fail.
 
 ## Verify it yourself
 
