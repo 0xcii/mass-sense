@@ -100,6 +100,12 @@ Validated against onnxruntime on 500 held-out headlines: **99.4% argmax agreemen
 - Crypto-native phrasing is shaky — see [docs/CRYPTO-HEADLINES.md](docs/CRYPTO-HEADLINES.md) for measured failures on real Polymarket / Bitcoin Magazine posts. `"JUST IN: Bitcoin Is Suddenly Hurtling Toward A Massive $10.8 Trillion Price 'Game-Changer'"` comes back **negative 0.94**.
 - Chinese model is 5 points weaker than English.
 
+## Writing
+
+- [English long-form](docs/ARTICLE.en.md) — what we built and why
+- [中文长文](docs/ARTICLE.md)
+- [Launch thread](docs/LAUNCH.md) — 10 posts
+
 ## Repo layout
 
 ```
