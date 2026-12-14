@@ -1,5 +1,5 @@
 {
-  "version": "runner-2",
+  "version": "runner-3",
   "files": [
     {
       "name": "config.js",
@@ -9,7 +9,7 @@
     {
       "name": "index.html",
       "bytes": 33599,
-      "sha256": "c66d02c80da894b9525b98edbb6f57d96ce517b66d3826fe759993c7a847f85b"
+      "sha256": "880385b68194e53f181684ba64cd275e05ecf7bb6e2c1c31066bcdd932461a38"
     },
     {
       "name": "infer.js",
@@ -17,5 +17,5 @@
       "sha256": "e2cd94d01a412d9dfc4e067d63b94e45adcd831832e1405bd26b2a623c3d471a"
     }
   ],
-  "note": "bootstrapping code: reads the model from chain calldata and runs it"
+  "note": "reads the model from chain calldata and runs it"
 }
