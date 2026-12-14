@@ -1,0 +1,13 @@
+.venvs/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+out/
+data/
+*.onnx
+*.onnx.data
+*.safetensors
+*.key
+*.sqlite3
+.hf/

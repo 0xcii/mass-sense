@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>A complete model, written into the blockchain</title>
+<style>
+  :root{
+    --bg:#0b1320; --panel:#111d31; --line:#1e2f4a; --text:#d9e4f7; --dim:#7d8ca8;
+    --mint:#5eead4; --amber:#fbbf24; --red:#f87171; --green:#4ade80;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:15px/1.7 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--mint);text-decoration:none}
+  code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--line);padding:18px 0}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .brand{font-weight:700;letter-spacing:.5px;font-size:14px}
+  .brand span{color:var(--mint)}
+  .right{display:flex;align-items:center;gap:10px}
+  .chain-tag{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  #langBtn{background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:999px;
+           padding:4px 12px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:500}
+  #langBtn:hover{color:var(--text);border-color:#2c4468}
+  .hero{padding:72px 0 40px}
+  .hero h1{font-size:clamp(30px,5vw,46px);line-height:1.22;margin:0 0 18px;font-weight:700}
+  .hero h1 em{color:var(--mint);font-style:normal}
+  .hero p{color:var(--dim);max-width:660px;font-size:17px;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:40px 0 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .stat b{display:block;font-size:26px;color:#fff;font-variant-numeric:tabular-nums}
+  .stat small{color:var(--dim);font-size:12.5px}
+  section{padding:44px 0;border-top:1px solid var(--line)}
+  h2{font-size:20px;margin:0 0 8px}
+  .sub{color:var(--dim);margin:0 0 22px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .card p{margin:0;color:var(--dim);font-size:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:500;font-size:12.5px}
+  td.num{font-variant-numeric:tabular-nums}
+  textarea{width:100%;min-height:84px;background:#0a1524;color:var(--text);border:1px solid var(--line);
+           border-radius:10px;padding:12px;font:inherit;resize:vertical}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  button{background:var(--mint);color:#04231e;border:0;border-radius:10px;padding:10px 18px;
+         font:inherit;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .out{margin-top:14px;font-size:14px}
+  .bar{height:8px;border-radius:6px;background:#0a1524;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:var(--mint)}
+  .seg.on{background:var(--mint);color:#04231e;border-color:var(--mint)}
+  .chip{background:transparent;color:var(--dim);border:1px dashed var(--line);border-radius:999px;
+        padding:5px 12px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit}
+  .chip:hover{color:var(--text);border-color:#2c4468}
+  .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  .ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)}
+  pre{background:#0a1524;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:12.5px;color:#9fb3d1}
+  .addr{font-size:12.5px;word-break:break-all;color:var(--dim)}
+  footer{padding:36px 0 60px;color:var(--dim);font-size:13px}
+  .note{border-left:2px solid var(--amber);padding-left:14px;color:var(--dim);font-size:13.5px}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="brand">MASS <span>·</span> ONCHAIN SENTIMENT</div>
+  <div class="right">
+    <div class="chain-tag">Robinhood Chain · 4663</div>
+    <button id="langBtn">中文</button>
+  </div>
+</div></header>
+
+<div class="wrap hero">
+  <h1 id="heroTitle"></h1>
+  <p id="heroSub"></p>
+  <div class="stats">
+    <div class="stat"><b>2.98 MB</b><small id="stat1"></small></div>
+    <div class="stat"><b>81.57%</b><small id="stat2"></small></div>
+    <div class="stat"><b>$3.57</b><small id="stat3"></small></div>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <h2 id="whyTitle"></h2>
+  <p class="sub" id="whySub"></p>
+  <div class="grid2">
+    <div class="card"><h3 id="card1Title"></h3><p id="card1Body"></p></div>
+    <div class="card"><h3 id="card2Title"></h3><p id="card2Body"></p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 id="specTitle"></h2>
+  <p class="sub" id="specSub"></p>
+  <div class="card">
+    <table>
+      <tr><th></th><th id="thEn"></th><th id="thZh"></th></tr>
+      <tr><td id="r1"></td><td class="num">2.01 M</td><td class="num">0.77 M</td></tr>
+      <tr><td id="r2"></td><td class="num">11,925</td><td class="num">2,303</td></tr>
+      <tr><td id="r3"></td><td id="r3v"></td><td id="r3v2"></td></tr>
+      <tr><td id="r4"></td><td>int8</td><td>int8</td></tr>
+      <tr><td id="r5"></td><td class="num">81.57%</td><td class="num">76.23%</td></tr>
+      <tr><td id="r6"></td><td class="num">2.06 MB</td><td class="num">0.82 MB</td></tr>
+    </table>
+  </div>
+  <p class="note" id="specNote" style="margin-top:16px"></p>
+</div></section>
+
+<section><div class="wrap">
+  <h2 id="tryTitle"></h2>
+  <p class="sub" id="trySub"></p>
+  <div class="card">
+    <div class="row" style="margin-top:0;margin-bottom:10px">
+      <button class="ghost seg on" id="modeLocal"></button>
+      <button class="ghost seg" id="modeApi"></button>
+      <span class="pill" id="modeHint"></span>
+    </div>
+    <textarea id="input"></textarea>
+    <div class="row" id="samples"></div>
+    <div class="row">
+      <button id="runBtn" disabled></button>
+      <span class="pill" id="status">—</span>
+    </div>
+    <div class="out" id="out"></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 id="partTitle"></h2>
+  <p class="sub" id="partSub"></p>
+  <div class="card">
+    <div class="row">
+      <button id="connectBtn"></button>
+      <button class="ghost" id="mintBtn" disabled></button>
+      <span class="pill" id="wallet">—</span>
+    </div>
+    <div class="out" id="license"></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 id="verifyTitle"></h2>
+  <p class="sub" id="verifySub"></p>
+<pre>python scripts/verify_rhc.py
+
+  OK  en-v2-int8.onnx   2,056,344 B  e60b707557920a52…
+  OK  en-vocab.txt         82,584 B  ec6ff0127a3082b5…
+  OK  zh-v2-int8.onnx     824,728 B  de5442e1bafddf85…
+  OK  zh-vocab.txt          9,133 B  2588aca4f5883bb4…
+  VERIFIED</pre>
+  <p class="sub" id="contractLabel" style="margin-top:18px"></p>
+  <div class="addr" id="contractAddr"></div>
+</div></section>
+
+<footer><div class="wrap"><p id="footerText"></p></div></footer>
+
+<script type="module">
+  import * as inf from "./infer.js";
+  window.Infer = inf;
+</script>
+
+<script>
+const ONNX_TX = ["7da83aaa3d6c4e3f7ac8980fb0894d1c49721ff12d023162924a854478c9552d", "ffb2f1324699ae941052248b4fe973d732a9923dedae325e3ced8ae0b1c36a1a", "7ae0a81f39e66636315ea23b04a71636929445bf34669404c360ea0ff617fbb8", "27db5a82b8356b1f92722e4593b5ac479abfbc2611b79b130245f949df731ca9", "2af6b7c3f09b3d9811ed35756d67edbd7288355e91cb7922ad2cf52d20da4444", "730f954212cc27f5d6f20d0a275ac8e9e65b28d576948b8e29c794f8ec1a2f0a", "82111a36ec333075223329acde9b89b69b32498fd200d374ec1cbd76571c9cf5", "69bd20e00baaf5736677059ba95bb1a62e8b797fd4da5b0b9ce8abb32151781e", "9e29d6b1c89e5d162e4471113e4e0af70740c43b291eae4769495d5cb95f732a", "b505f6957d9d5a803284c8afcd9bfc0390009bd9fc3f40f25de391bdb5c56430", "3623bbefc4cbc822a7273c7517415a1d90db06731636b705c0c34b07c2f4fe37", "3f0a8ec3efc8191d8028b7bc8bc48739f8a978a1b505db1a94cbc16b76a537ee", "140222156646334629d935ae8c6b1a17385897cb86a649dd8d65122a561b1753", "5b816d5237793f1dd4af2fa7da937b4ae5d02f6563bbdc9f7fbccd74dbdad8d6", "a1a0844318f2e7f0b375ac9fdf2ec611799b69aad8af88fe02fcc4b4af0296f9", "f010df09d7d553a05324fb985f84ce6601bdb64c43c8ea1fd6e004c81803aae7", "1e7f2822075f0f09c0bed9dcd156e62ef5821cf2462c7482fca430b6567dc4b6", "6c6eb991bf0e9e46dea634007d8adc3ef204e72cb80f0da63be5f4d1e9ce9f87", "a39a1b815d26d9117ce3b3b78bbb118beb29d5d67126eb838d927dcb5c96b575", "779224cf73f6c6d8f829a3306963be8bb0d4c67612485f52063d8bdd194c9fbd", "7bbb08507ef6dafb4fd5731332eb50f94ce2943954fc0a10f0dfeaa7544c1889", "9ba6897bab20ab3d5d26f5ebff87713494e5d09f9ddf4d3108824aac59ae7a5b", "f15a271abd7389a54629b2f9f9460705a2f6b8bef118187af5a7a6bc37fcefac", "361d24f72da88389d460b333f72060ec6d75b4b15684ed0611b52e79e22d54bb", "f7f3a62c120ca4f8fa4f86c0e12c4ef7538cad933f304894f6b10335f54f554f", "ead3a9c8b5d28d3fa23530fd7ba36f6055f2dcd5b3dd0e4996ae807ed2e5d5eb", "60655c33811d8224e078609c4ef46f6c2b23db6a2d03c1e77ac4e02b50788a01", "b1894195bddbcb315c668bd83d4265e34160eb6f62e11baeb38739622245626d", "9db336392ede0a8d3eb99cdb3dc32812257f80a4a4c088caaf342b8f589523a4", "59c8479a25ed598e30c50a3a6d8e8ec5b1c3815295aff6b59637aceb4876bb5b", "323bf991ee76d5c5f7f17511845d7866145799edccb77f6fc6089a3949be3492", "6e15733b2aee0b905d9447ebc7905558f13a33ff9a3640ef38e5377f8f8d7c6d", "4b58979e62884822bd4837103c0de5825c9106abd14302e76ffaa497b4cfe32d"];
+const VOCAB_TX = ["c317505f82dac02f005106b34f2719255da008e3c7f6ddf553562a1e66acc69d", "7c81eebe6f5711c4e5cc5816ed4fe1d62868e2bf2e97823f474d073ac48c2d93"];
+const ZH_ONNX_TX = ["7fe4a69fda277caeb0543a7b532f9a5574924d4c6138201a0767bae1ff058316", "f1de0e9fe223534a76d0ded8992fa49860826b8bd49fc06efb315f05479e5a47", "c21190a6ffd1d86064fe56084f6412c9dfbbab56c65e795db8b0877c5ea35a54", "41694bfd3dab241e12d88d38268a9ea66c572a5a7b25fc681fbd0b571a1925fb", "56ad53547e925dd18859f23a31e045ad9ce25e50ccebdaa3bff5d2ddbf1cd8b3", "9613b68260eb32a12ea8a3c937c4bf6477e5afc7d4dd0887331b9659dda6f2b9", "ab64920bff33f41ba09bf209820589a2223ca11b88ddd69ac1cbd81738485813", "12c87b4302db576ec76f0f6d743507c9cdef805d34595d9a75c4944b57570158", "cff7bcdd41ef63ff9887fde323f6cf539b5232c9c7123c690bd175926c9eee38", "f2adb201bc779e2ba86d9529da8afd1f68e5019f78742c9fd772bd07d7ca5200", "328493f24345df2056399290e0b6cf3c34e81774659e114cf6edea68987a2b20", "be54b20c6fe2132b571ce9f517c6ea42e4714a185e13fd340ff8dfe24887a544", "7d62188e0a139e1edaec1a4a075acf09abd8aef3c9fefbd328033a39f7b56c98"];
+const ZH_VOCAB_TX = ["f1ae68ddfefef1109d94b4ee35e738d77a67658fdd2c0fe807be4e594666f528"];
+const ZH_ONNX_SHA = "de5442e1bafddf8536edb00d46838a7b3960c2803f936548b0731cf43c25ca3e";
+const ZH_VOCAB_SHA = "2588aca4f5883bb4e1fc94014db6fa7d5ac30bf780ea450c9e8eb85d5973e10f";
+
+const ONNX_SHA = "e60b707557920a52f272856bb670bd51f154c32451974a49a225a727bbc710f2";
+const VOCAB_SHA = "ec6ff0127a3082b516d7c98693301f46d91f4415d70c1eb4a89b7fb34679cd28";
+
+const CFG = {
+  chainId: 4663,
+  chainHex: "0x1237",
+  chainName: "Robinhood Chain",
+  rpc: "https://rpc.mainnet.chain.robinhood.com",
+  contract: "0xFCD79e06B877F5A0F098ee5b9d33c9cF5923af0F",
+  explorer: "https://robinhoodchain.blockscout.com/address/",
+  apiBase: "http://127.0.0.1:8099",   // change to your service URL after deploy
+  sel: { isActive:"0x9f8a13d7", fee:"0x77d630ae", claimAndActivate:"0x99a5b63e" }
+};
+
+const I18N = {
+  en: {
+    title: "A complete model, written into the blockchain",
+    heroTitle: "A complete language model,<br/><em>permanently</em> on a blockchain.",
+    heroSub: "Not a weight hash, not an IPFS pointer. All 2.98 MB live in calldata — anyone can rebuild it over plain RPC and check every byte.",
+    stat1: "All on-chain, 50 transactions",
+    stat2: "English accuracy, 2,388 held-out headlines",
+    stat3: "Total cost of permanent hosting",
+    whyTitle: "Why it lives on-chain",
+    whySub: "A repo can be taken down. An API can be switched off. A block cannot.",
+    card1Title: "No host",
+    card1Body: "No object storage, no CDN, no domain. The model's existence does not depend on any company staying in business.",
+    card2Title: "Anyone can verify",
+    card2Body: "Pull the calldata, concatenate by header index, hash it. If it matches, it is the original.",
+    specTitle: "Model spec",
+    specSub: "Bilingual financial sentiment: negative / neutral / positive, headlines up to 48 tokens.",
+    thEn: "English", thZh: "Chinese",
+    r1: "Parameters", r2: "Vocabulary", r3: "Architecture",
+    r3v: "2 layers / 128 hidden / 2 heads", r3v2: "2 layers / 128 hidden / 2 heads",
+    r4: "Quantization", r5: "Accuracy", r6: "Size",
+    specNote: "This is not a general assistant. It labels headlines; it does not predict prices — at this size there is no edge, and we do not pretend otherwise.",
+    tryTitle: "Try it",
+    trySub: "The model is pulled from Robinhood Chain and runs in this tab. No server, no API key, no license.",
+    runBtn: "Analyze locally",
+    runBtnApi: "Call hosted API",
+    modeLocal: "Local · free",
+    modeApi: "Hosted API · license",
+    modeHintLocal: "weights from chain, runs in this tab",
+    modeHintApi: "needs an active license (below)",
+    sampleLabel: "try one:",
+    samples: [
+      ["Polymarket", "JUST IN: Bitcoin just completed its first positive weekly close in 10 weeks"],
+      ["Bitcoin Mag", "JUST IN: Bitcoin Is Suddenly Hurtling Toward A Massive $10.8 Trillion Price 'Game-Changer' - Forbes"],
+      ["Macro", "JUST IN: Russian fintech company backed by the Kremlin reportedly used Tether to facilitate $10 billion in money laundering."]
+    ],
+    apiNoLicense: "hosted API needs an active license",
+    downloading: (i, n) => `Downloading weights from chain… ${i}/${n}`,
+    verifying: "Verifying sha256 against the published manifest…",
+    localRun: (ms) => `computed in this browser · ${ms} ms · no server involved`,
+    verifiedBadge: "sha256 matches", connectBtn: "Connect wallet", mintBtn: "Claim & activate",
+    partTitle: "Participate: claim a license",
+    partSub: "Optional: hosted API access. Claim a license free, activate for quota — no admin approval.",
+    verifyTitle: "Verify it yourself",
+    verifySub: "Do not trust this page. The verify script ships with the repo and only reads RPC.",
+    contractLabel: "Contract",
+    footerText: "Sentiment classification is not investment advice. The model gets things wrong, especially on phrasings it never saw. Trade at your own risk.",
+    statusIdle: "not connected", statusReady: "ready", statusNeed: "activation required", localOnly: "runs locally, no license needed",
+    licActive: (d) => `<span class="ok">License active</span> · expires ${d}`,
+    licInactive: (fee) => `License not activated · ${fee} ETH per 30 days`,
+    licMining: (tx) => `Transaction submitted <span class="mono">${tx}…</span>, waiting for confirmation`,
+    licFail: (e) => `Transaction rejected or failed: ${e}`,
+    readFail: (e) => `Could not read chain state: ${e}`,
+    sample: "$NVDA jumps after blowout earnings, analysts raise targets\nBitcoin ETF outflows accelerate as risk appetite fades",
+    noWallet: "No wallet detected. Install MetaMask or Robinhood Wallet.",
+    analyzing: "Calling…", failed: "Request failed",
+    svcHint: "The inference service runs separately:",
+    remaining: (n) => `quota left ${n}`,
+    labels: { negative: "negative", neutral: "neutral", positive: "positive" }
+  },
+  zh: {
+    title: "一个完整的模型，永久写进了区块链",
+    heroTitle: "一个完整的语言模型，<br/><em>永久</em>写进了区块链。",
+    heroSub: "不是权重哈希，不是 IPFS 链接。2.98 MB 的每一个字节都在 calldata 里，任何人都能只读 RPC 重建并逐字节校验。",
+    stat1: "全部上链，50 笔交易",
+    stat2: "英文准确率 · 2,388 条留出数据",
+    stat3: "永久托管的全部成本",
+    whyTitle: "为什么放在链上",
+    whySub: "一个仓库可以被下架，一个 API 可以被关停。区块不会。",
+    card1Title: "没有托管方",
+    card1Body: "没有对象存储、没有 CDN、没有域名。模型的存在性不依赖任何一家公司继续运营。",
+    card2Title: "任何人都能验证",
+    card2Body: "拉取 calldata，按头部序号拼接，算 sha256。对得上就是原文件，对不上就是被改过。",
+    specTitle: "模型规格",
+    specSub: "双语金融情绪分类：利空 / 中性 / 利好，输入 48 token 以内的标题。",
+    thEn: "英文", thZh: "中文",
+    r1: "参数量", r2: "词表", r3: "结构",
+    r3v: "2 层 / 128 隐层 / 2 头", r3v2: "2 层 / 128 隐层 / 2 头",
+    r4: "量化", r5: "准确率", r6: "体积",
+    specNote: "这不是通用助手。它能给标题打标签，不能预测涨跌——这个规模对市场方向没有 edge，我们不包装。",
+    tryTitle: "试一试",
+    trySub: "模型从 Robinhood Chain 拉下来，直接在这个标签页里跑。没有服务器、没有 API key、不需要许可证。",
+    runBtn: "本地运行",
+    runBtnApi: "调用托管 API",
+    modeLocal: "本地 · 免费",
+    modeApi: "托管 API · 需许可",
+    modeHintLocal: "权重来自链上，在本页计算",
+    modeHintApi: "需要已激活的许可证（见下）",
+    sampleLabel: "试一条：",
+    samples: [
+      ["Polymarket", "JUST IN: Bitcoin just completed its first positive weekly close in 10 weeks"],
+      ["Bitcoin Mag", "JUST IN: Bitcoin Is Suddenly Hurtling Toward A Massive $10.8 Trillion Price 'Game-Changer' - Forbes"],
+      ["中文", "🇺🇸 贝莱德过去3天为其现货比特币ETF买入了近5,000枚BTC，价值2.376亿美元"]
+    ],
+    apiNoLicense: "托管 API 需要已激活的许可证",
+    downloading: (i, n) => `正在从链上下载权重… ${i}/${n}`,
+    verifying: "正在校验 sha256…",
+    localRun: (ms) => `在浏览器内计算 · ${ms} ms · 没有服务器参与`,
+    verifiedBadge: "sha256 一致", connectBtn: "连接钱包", mintBtn: "领取并激活",
+    partTitle: "参与：领取使用权",
+    partSub: "可选：托管 API。免费领许可证，激活获得配额，没有管理员审批。",
+    verifyTitle: "自己验证",
+    verifySub: "不需要相信本站。仓库里有验证脚本，只读 RPC。",
+    contractLabel: "合约",
+    footerText: "情绪分类不是投资建议。模型会错，尤其在没见过的表达上。按信号下单，风险自负。",
+    statusIdle: "未连接", statusReady: "就绪", statusNeed: "需要激活", localOnly: "本地可跑，无需许可证",
+    licActive: (d) => `<span class="ok">许可证有效</span>，到期 ${d}`,
+    licInactive: (fee) => `许可证未激活 · 激活费 ${fee} ETH / 30 天`,
+    licMining: (tx) => `交易已提交 <span class="mono">${tx}…</span>，等待确认…`,
+    licFail: (e) => `交易被拒绝或失败：${e}`,
+    readFail: (e) => `读取链上状态失败：${e}`,
+    sample: "$NVDA 财报大超预期，分析师上调目标价\n比特币 ETF 资金加速流出，风险偏好下降",
+    noWallet: "没有检测到钱包，请安装 MetaMask 或 Robinhood Wallet",
+    analyzing: "调用中…", failed: "请求失败",
+    svcHint: "推理服务需要单独运行：",
+    remaining: (n) => `剩余配额 ${n}`,
+    labels: { negative: "利空", neutral: "中性", positive: "利好" }
+  }
+};
+
+const $ = id => document.getElementById(id);
+const pad = a => a.toLowerCase().replace(/^0x/,"").padStart(64,"0");
+let lang = localStorage.getItem("lang") || "en";
+let account = null, token = null;
+let st = { active:false, until:0, fee:null };
+const t = (k) => I18N[lang][k];
+
+function render(){
+  const L = I18N[lang];
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = L.title;
+  $("langBtn").textContent = lang === "en" ? "中文" : "EN";
+
+  $("heroTitle").innerHTML = L.heroTitle;
+  $("heroSub").textContent = L.heroSub;
+  $("stat1").textContent = L.stat1; $("stat2").textContent = L.stat2; $("stat3").textContent = L.stat3;
+  $("whyTitle").textContent = L.whyTitle; $("whySub").textContent = L.whySub;
+  $("card1Title").textContent = L.card1Title; $("card1Body").textContent = L.card1Body;
+  $("card2Title").textContent = L.card2Title; $("card2Body").textContent = L.card2Body;
+  $("specTitle").textContent = L.specTitle; $("specSub").textContent = L.specSub;
+  $("thEn").textContent = L.thEn; $("thZh").textContent = L.thZh;
+  $("r1").textContent = L.r1; $("r2").textContent = L.r2; $("r3").textContent = L.r3;
+  $("r3v").textContent = L.r3v; $("r3v2").textContent = L.r3v2;
+  $("r4").textContent = L.r4; $("r5").textContent = L.r5; $("r6").textContent = L.r6;
+  $("specNote").textContent = L.specNote;
+  $("tryTitle").textContent = L.tryTitle; $("trySub").textContent = L.trySub;
+  $("partTitle").textContent = L.partTitle; $("partSub").textContent = L.partSub;
+  $("verifyTitle").textContent = L.verifyTitle; $("verifySub").textContent = L.verifySub;
+  $("contractLabel").textContent = L.contractLabel;
+  $("footerText").textContent = L.footerText;
+  $("runBtn").textContent = MODE === "api" ? L.runBtnApi : L.runBtn;
+  $("modeLocal").textContent = L.modeLocal;
+  $("modeApi").textContent = L.modeApi;
+  $("modeHint").textContent = MODE === "api" ? L.modeHintApi : L.modeHintLocal;
+  $("modeLocal").className = "ghost seg" + (MODE === "local" ? " on" : "");
+  $("modeApi").className = "ghost seg" + (MODE === "api" ? " on" : "");
+
+  $("samples").innerHTML = `<span style="color:var(--dim);font-size:12px">${L.sampleLabel}</span>` +
+    L.samples.map((x, i) => `<button class="chip" data-i="${i}">${x[0]}</button>`).join("");
+  $("samples").querySelectorAll(".chip").forEach(b => {
+    b.onclick = () => { $("input").value = L.samples[Number(b.dataset.i)][1]; };
+  });
+  $("connectBtn").textContent = L.connectBtn;
+  $("mintBtn").textContent = L.mintBtn;
+
+  // swap the sample only when the box still holds the other language's sample
+  const other = I18N[lang === "en" ? "zh" : "en"].sample;
+  if (!$("input").value.trim() || $("input").value === other) $("input").value = L.sample;
+
+  refreshStatus();
+  if (account) refreshLicense();
+}
+
+function refreshStatus(){
+  const L = I18N[lang];
+  $("status").textContent = st.active ? L.statusReady : (account ? L.statusNeed : L.localOnly);
+  $("runBtn").disabled = false;   // local inference needs no license
+  $("mintBtn").disabled = !account;
+}
+
+async function rpc(method, params){
+  const r = await fetch(CFG.rpc, {method:"POST", headers:{"content-type":"application/json"},
+    body: JSON.stringify({jsonrpc:"2.0", id:1, method, params})});
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.result;
+}
+
+async function isActive(addr){
+  const res = await rpc("eth_call", [{to:CFG.contract, data:CFG.sel.isActive + pad(addr)}, "latest"]);
+  const w = res.slice(2).match(/.{64}/g) || [];
+  return { active: parseInt(w[0]||"0",16) === 1, until: parseInt(w[1]||"0",16) };
+}
+
+async function connect(){
+  if (!window.ethereum) return alert(t("noWallet"));
+  const [addr] = await window.ethereum.request({method:"eth_requestAccounts"});
+  account = addr;
+  $("wallet").textContent = addr.slice(0,6)+"…"+addr.slice(-4);
+  try{
+    await window.ethereum.request({method:"wallet_switchEthereumChain", params:[{chainId:CFG.chainHex}]});
+  }catch(e){
+    await window.ethereum.request({method:"wallet_addEthereumChain", params:[{
+      chainId: CFG.chainHex, chainName: CFG.chainName,
+      nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},
+      rpcUrls:[CFG.rpc], blockExplorerUrls:[CFG.explorer]
+    }]});
+  }
+  await refreshLicense();
+}
+
+async function refreshLicense(){
+  if (!account) return;
+  const L = I18N[lang];
+  try{
+    const {active, until} = await isActive(account);
+    st.active = active; st.until = until;
+    if (st.fee === null)
+      st.fee = Number(BigInt(await rpc("eth_call", [{to:CFG.contract, data:CFG.sel.fee}, "latest"]))) / 1e18;
+    $("license").innerHTML = active
+      ? L.licActive(new Date(until*1000).toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US"))
+      : L.licInactive(st.fee.toFixed(4));
+  }catch(e){ $("license").textContent = L.readFail(e.message); }
+  refreshStatus();
+}
+
+async function mint(){
+  if (!account) return;
+  const L = I18N[lang];
+  const fee = BigInt(await rpc("eth_call", [{to:CFG.contract, data:CFG.sel.fee}, "latest"]));
+  try{
+    $("mintBtn").disabled = true;
+    const tx = await window.ethereum.request({method:"eth_sendTransaction", params:[{
+      from: account, to: CFG.contract, value: "0x"+fee.toString(16), data: CFG.sel.claimAndActivate
+    }]});
+    $("license").innerHTML = L.licMining(tx.slice(0,18));
+    await new Promise(r => setTimeout(r, 6000));
+    await refreshLicense();
+  }catch(e){
+    $("license").textContent = L.licFail(e.message || e);
+    $("mintBtn").disabled = false;
+  }
+}
+
+let MODELS = {};
+let MODE = "local";
+let apiToken = null;
+
+async function sha256Hex(bytes){
+  const d = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function loadModel(langCode){
+  if (MODELS[langCode]) return MODELS[langCode];
+  const L = I18N[lang], I = window.Infer;
+  if (!I) throw new Error("runner still loading, try again in a second");
+  const isZh = langCode === "zh";
+  const onnxTx = isZh ? ZH_ONNX_TX : ONNX_TX, vocabTx = isZh ? ZH_VOCAB_TX : VOCAB_TX;
+  const total = onnxTx.length + vocabTx.length;
+  const bar = (i) => { $("out").innerHTML = `<span class="warn">${L.downloading(i, total)}</span>`; };
+
+  bar(0);
+  const onnxBytes = await I.fetchFile(CFG.rpc, onnxTx, (i) => bar(i));
+  const vocabBytes = await I.fetchFile(CFG.rpc, vocabTx, (i) => bar(onnxTx.length + i));
+  $("out").innerHTML = `<span class="warn">${L.verifying}</span>`;
+
+  const [h1, h2] = await Promise.all([sha256Hex(onnxBytes), sha256Hex(vocabBytes)]);
+  if (h1 !== (isZh ? ZH_ONNX_SHA : ONNX_SHA) || h2 !== (isZh ? ZH_VOCAB_SHA : VOCAB_SHA))
+    throw new Error("sha256 mismatch — chain data is not the published model");
+
+  MODELS[langCode] = {
+    P: I.buildParams(I.parseONNX(onnxBytes)),
+    vocab: I.buildVocab(new TextDecoder().decode(vocabBytes)),
+  };
+  return MODELS[langCode];
+}
+
+async function access(){
+  if (!account) throw new Error(t("apiNoLicense"));
+  const msg = "Mass AI access\naddress:" + account;
+  const sig = await window.ethereum.request({method:"personal_sign", params:[msg, account]});
+  const r = await fetch(CFG.apiBase + "/v1/access", {
+    method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({address: account, message: msg, signature: sig}),
+  });
+  if (!r.ok) throw new Error("access " + r.status + ": " + (await r.text()).slice(0, 100));
+  return (await r.json()).token;
+}
+
+async function apiAnalyze(texts, useZh){
+  const L = I18N[lang];
+  if (!account) throw new Error(L.apiNoLicense);
+  if (!apiToken) apiToken = await access();
+  const r = await fetch(CFG.apiBase + "/v1/sentiment", {
+    method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + apiToken},
+    body: JSON.stringify({texts, lang: useZh ? "zh" : "en"}),
+  });
+  if (!r.ok) throw new Error(r.status + ": " + (await r.text()).slice(0, 120));
+  const j = await r.json();
+  $("out").innerHTML = j.results.map((x, i) => {
+    const cls = x.label === "negative" ? "bad" : x.label === "positive" ? "ok" : "";
+    return `<div style="margin-bottom:12px">
+      <div style="color:var(--dim);font-size:13px">${texts[i].replace(/</g, "&lt;")}</div>
+      <div class="${cls}" style="font-weight:600">${L.labels[x.label]} · ${(x.p * 100).toFixed(1)}%</div>
+      <div class="bar"><i style="width:${(x.p * 100).toFixed(1)}%"></i></div>
+    </div>`;
+  }).join("") + `<div class="pill">${L.remaining(j.remaining)}</div>`;
+}
+
+async function analyze(){
+  const L = I18N[lang];
+  const texts = $("input").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 16);
+  if (!texts.length) return;
+  const useZh = /[\u4e00-\u9fa5]/.test(texts.join(""));
+  $("runBtn").disabled = true;
+  try{
+    if (MODE === "api") { await apiAnalyze(texts, useZh); return; }
+    const m = await loadModel(useZh ? "zh" : "en");
+    const I = window.Infer;
+    const t0 = performance.now();
+    const rows = texts.map(t => {
+      const { ids, mask } = I.encode(t, m.vocab);
+      const lg = Array.from(I.forward(m.P, ids, mask));
+      const p = I.softmax3(lg);
+      const bi = lg.indexOf(Math.max(...lg));
+      return { t, label: ["negative", "neutral", "positive"][bi], p: p[bi] };
+    });
+    const ms = (performance.now() - t0).toFixed(0);
+    $("out").innerHTML = rows.map(r => {
+      const cls = r.label === "negative" ? "bad" : r.label === "positive" ? "ok" : "";
+      return `<div style="margin-bottom:12px">
+        <div style="color:var(--dim);font-size:13px">${r.t.replace(/</g, "&lt;")}</div>
+        <div class="${cls}" style="font-weight:600">${L.labels[r.label]} · ${(r.p * 100).toFixed(1)}%</div>
+        <div class="bar"><i style="width:${(r.p * 100).toFixed(1)}%"></i></div>
+      </div>`;
+    }).join("") + `<div class="pill">${L.verifiedBadge} · ${L.localRun(ms)}</div>`;
+  }catch(e){
+    $("out").innerHTML = `<span class="bad">${L.failed}</span>: ${e.message}
+      <br/><span style="color:var(--dim);font-size:13px">Is the demo served over http:// rather than file://?</span>`;
+  }finally{
+    $("runBtn").disabled = false;
+  }
+}
+
+$("langBtn").onclick = () => {
+  lang = lang === "en" ? "zh" : "en";
+  localStorage.setItem("lang", lang);
+  render();
+};
+$("modeLocal").onclick = () => { MODE = "local"; render(); };
+$("modeApi").onclick = () => { MODE = "api"; render(); };
+$("connectBtn").onclick = connect;
+$("mintBtn").onclick = mint;
+$("runBtn").onclick = analyze;
+
+$("contractAddr").textContent = CFG.contract;
+render();
+</script>
+</body>
+</html>

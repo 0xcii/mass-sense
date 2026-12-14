@@ -1,0 +1,37 @@
+{
+  "version": "v2",
+  "files": [
+    {
+      "name": "en-v2-int8.onnx",
+      "bytes": 2056344,
+      "sha256": "e60b707557920a52f272856bb670bd51f154c32451974a49a225a727bbc710f2",
+      "chunks_32kb": 63
+    },
+    {
+      "name": "en-vocab.txt",
+      "bytes": 82584,
+      "sha256": "ec6ff0127a3082b516d7c98693301f46d91f4415d70c1eb4a89b7fb34679cd28",
+      "chunks_32kb": 3
+    },
+    {
+      "name": "zh-v2-int8.onnx",
+      "bytes": 824728,
+      "sha256": "de5442e1bafddf8536edb00d46838a7b3960c2803f936548b0731cf43c25ca3e",
+      "chunks_32kb": 26
+    },
+    {
+      "name": "zh-vocab.txt",
+      "bytes": 9133,
+      "sha256": "2588aca4f5883bb4e1fc94014db6fa7d5ac30bf780ea450c9e8eb85d5973e10f",
+      "chunks_32kb": 1
+    }
+  ],
+  "total_bytes": 2972789,
+  "total_mb": 2.973,
+  "gas_at_15_per_byte": 44591835,
+  "usd": {
+    "0.1gwei": 6.59,
+    "2gwei": 132,
+    "10gwei": 659
+  }
+}
